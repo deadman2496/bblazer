@@ -1,65 +1,95 @@
-import Image from "next/image";
+import { Hero } from "@/components/blocks/hero";
+import { FeatureGrid } from "@/components/blocks/feature-grid";
+import { ProductGrid } from "@/components/commerce/product-grid";
+import { Testimonials } from "@/components/blocks/testimonials";
+import { FAQ } from "@/components/blocks/faq";
+import FeaturedCarousel from "@/components/commerce/featured-carousel";
+import { fetchCollectionProducts } from "@/lib/shopify";
+import SectionTabs from "@/components/site/section-tabs";
+import Section from "@/app/section";
+import { Suspense } from "react";
+import Navbar from "@/components/site/navbar";
+import CategorySection from "@/components/commerce/category-section";
 
-export default function Home() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+
+export default async function HomePage() {
+    const featured = await fetchCollectionProducts("best-sellers", 12);
+return (
+<main className="flex flex-col gap-16 pb-24">
+<div className="hidden md:block">
+
+        <Hero variant="bougie" />
+
+
+        <Suspense>
+        {/* FEATURED (default view) */}
+        {/* <Section when="featured">
+          <section id="featured">
+            <FeaturedCarousel products={featured} />
+          </section>
+        </Section> */}
+        <Section when="featured">
+        <section id="featured" className="container space-y-6">
+          <header className="flex items-end justify-between">
+            <div>
+              <h1 className="font-serif text-3xl font-bold">Featured</h1>
+              <p className="text-sm opacity-70">Editor’s picks & trending bundles.</p>
+            </div>
+          </header>
+          <FeaturedCarousel products={featured} />
+          {/* Optional: teaser grid below the carousel */}
+          {/* <ProductGridByHandle handle="best-sellers" /> */}
+        </section>
+      </Section>
+
+        {/* BEAUTY */}
+        <Section when="beauty">
+        <CategorySection
+          handle="beauty"
+          title="Beauty"
+          blurb="Skin-first routines, clean formulas, consistent results."
+          bannerSrc="https://picsum.photos/seed/beauty/1800/680"
+          saleOnly={false}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
-  );
+      </Section>
+
+        {/* WELLNESS */}
+        <Section when="wellness">
+        <CategorySection
+          handle="wellness"
+          title="Wellness"
+          blurb="Nourish from within — tonics, teas & more."
+          bannerSrc="https://picsum.photos/seed/wellness/1800/680"
+        />
+      </Section>
+
+        {/* BEST SELLERS */}
+        <Section when="best-sellers">
+        <CategorySection
+          handle="best-sellers"
+          title="Best Sellers"
+          blurb="Most-loved picks from our community."
+          bannerSrc="https://picsum.photos/seed/bestsellers/1800/680"
+          saleOnly={false}
+        />
+      </Section>
+      </Suspense>
+      </div>
+        
+
+<FeatureGrid />
+<section className="container">
+<h2 className="mb-6 text-2xl font-semibold">Featured Products</h2>
+{/* ProductGrid auto-switches to mock data if Shopify env is missing */}
+<section className="container">
+<FeaturedCarousel products={featured} />
+</section>
+<section id="best-sellers" className="container mt-16 md:mt-24">
+<ProductGrid />
+</section>
+</section>
+<Testimonials />
+<FAQ />
+</main>
+);
 }
